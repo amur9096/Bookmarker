@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Bookmarker[JS]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="./bookmark.png" />
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="./css/all.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!--! ========== Start Header Section ========== -->
+    <header>
+      <div class="main-title py-5">
+        <div class="container d-flex justify-content-center align-items-center">
+          <h1 class="text-center py-2">Bookmarker</h1>
+        </div>
+      </div>
+    </header>
+    <!--!========== End Header Section ========== -->
+
+    <!--& ========== Start body Section ========== -->
+    <section>
+      <div
+        class="bookmark w-100 p-3 py-5 mt-4 d-flex flex-column justify-content-center align-items-center gap-4"
+      >
+        <h2 class="secondary-title">
+          <i class="fa-solid fa-bookmark"></i>
+          Bookmark your favorite sites
+          <i class="fa-solid fa-bookmark"></i>
+        </h2>
+
+        <div
+          class="siteName w-75 d-flex flex-column justify-content-center align-items-center position-relative"
+        >
+          <label
+            for="siteName"
+            class="d-inline-block pb-3 fw-semibold text-start position-absolute"
+          >
+            <i class="fa-solid fa-book-bookmark pe-2"></i>
+            Site Name
+          </label>
+          <input
+            type="text"
+            placeholder="Site Name"
+            class="form-control mt-3"
+            id="siteName"
+          />
+          <div id="siteNameError" class="error-message d-none"></div>
+        </div>
+
+        <div
+          class="urlName w-75 d-flex flex-column justify-content-center align-items-center position-relative"
+        >
+          <label
+            for="urlName"
+            class="d-inline-block pb-3 fw-semibold text-start position-absolute"
+          >
+            <i class="fa-solid fa-link pe-2"></i>
+            Site URL
+          </label>
+          <input
+            type="text"
+            placeholder="Website URL"
+            class="form-control mt-3"
+            id="urlName"
+          />
+          <div id="urlError" class="error-message d-none"></div>
+          <div id="urlSuccess" class="success-message d-none"></div>
+        </div>
+
+        <button class="btn btn-submit px-5 my-btn text-white" id="submitBtn">
+          <i class="fa-solid fa-plus me-2"></i>Submit
+        </button>
+      </div>
+    </section>
+    <!--& ========== End body Section ========== -->
+
+    <!--* ========== Start Table Section ========== -->
+    <section>
+      <div class="pt-4">
+        <div class="container">
+          <div
+            class="table d-flex flex-wrap justify-content-around align-items-center border-bottom m-auto bg-light"
+          >
+            <p class="fw-semibold text-capitalize pe-5">Index</p>
+            <p class="fw-semibold text-capitalize">Website Name</p>
+            <p class="fw-semibold text-capitalize">Visit</p>
+            <p class="fw-semibold text-capitalize ps-5">Delete</p>
+          </div>
+
+          <div
+            id="bookmarksContainer"
+            class="conclusion d-flex flex-column justify-content-center border-bottom"
+          >
+            <!--! Bookmarks will be displayed here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--* ========== End Table Section ========== -->
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
