@@ -56,9 +56,8 @@ h2 {
 }
 
 .bookmark {
-  border-top: dotted 2px black;
-  border-bottom: dotted 2px black;
-  width: 50%;
+  border-block: dotted 2px black;
+
 }
 
 .bookmark h2 {

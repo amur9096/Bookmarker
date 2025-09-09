@@ -1,110 +1,168 @@
-var bookmarks = [];
-var siteNameInput;
-var urlInput;
-var submitBtn;
-var container;
+var bookmarkNameInput = document.getElementById("siteName");
+var bookmarkURLInput = document.getElementById("urlName");
+var bookmark = [];
+if (localStorage.getItem("allBookmarks")) {
+  bookmark = JSON.parse(localStorage.getItem("allBookmarks"));
+  displayBookmark();
+}
 
-window.onload = function () {
-  siteNameInput = document.getElementById("siteName");
-  urlInput = document.getElementById("urlName");
-  submitBtn = document.getElementById("submitBtn");
-  container = document.getElementById("bookmarksContainer");
-
-  submitBtn.onclick = addBookmark;
-
-  loadData();
-  showBookmarks();
+var bookmarkRegexInput = {
+  bookmarkNameRegex: /^[A-Z][a-z]{2,}$/,
+  bookmarkUrlRegex:
+    /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/,
 };
 
-function isValidURL(url) {
-  if (!url.includes(".")) return false;
-  if (url.includes(" ")) return false;
-  return true;
-}
-
 function addBookmark() {
-  var siteName = siteNameInput.value;
-  var siteURL = urlInput.value;
+  let isEmpty = false;
 
-  if (siteName == "") {
-    alert("Please enter site name");
+  if (bookmarkNameInput.value.trim() === "") {
+    bookmarkNameInput.classList.add("is-invalid");
+    bookmarkNameInput.classList.remove("is-valid");
+    isEmpty = true;
+  }
+
+  if (bookmarkURLInput.value.trim() === "") {
+    bookmarkURLInput.classList.add("is-invalid");
+    bookmarkURLInput.classList.remove("is-valid");
+    isEmpty = true;
+  }
+
+  if (isEmpty) {
+    Swal.fire({
+      icon: "warning",
+      title: "Missing Input",
+      text: "Please fill in both Site Name and Site URL!",
+    });
     return;
   }
 
-  if (siteURL == "") {
-    alert("Please enter website URL");
-    return;
-  }
+  if (
+    validAllInput(bookmarkRegexInput.bookmarkNameRegex, bookmarkNameInput) &&
+    validAllInput(bookmarkRegexInput.bookmarkUrlRegex, bookmarkURLInput)
+  ) {
+    var bookmarks = {
+      name: bookmarkNameInput.value,
+      url: bookmarkURLInput.value,
+      index: bookmark.length,
+    };
 
-  if (!isValidURL(siteURL)) {
-    alert("Please enter a valid URL");
-    return;
-  }
+    bookmark.push(bookmarks);
+    console.log(bookmark);
 
-  if (siteURL.indexOf("http") !== 0) {
-    siteURL = "http://" + siteURL;
-  }
+    //save data to localStorage
+    localStorage.setItem("allBookmarks", JSON.stringify(bookmark));
 
-  var bookmark = {
-    name: siteName,
-    url: siteURL,
-  };
+    displayBookmark();
 
-  bookmarks.push(bookmark);
+    //reset all input when we add a new bookmark
+    resetAllInputs();
 
-  siteNameInput.value = "";
-  urlInput.value = "";
-
-  saveData();
-  showBookmarks();
-  alert("Bookmark added successfully!");
-}
-
-function showBookmarks() {
-  var html = "";
-
-  if (bookmarks.length == 0) {
-    html = '<p class="text-center py-4">No bookmarks yet!</p>';
+    Swal.fire({
+      icon: "success",
+      title: "Bookmark Added",
+      showConfirmButton: false,
+      timer: 1500,
+    });
   } else {
-    for (var i = 0; i < bookmarks.length; i++) {
-      html +=
-        '<div class="d-flex justify-content-around align-items-center border-bottom py-3 bg-white">';
-      html += '<p class="mb-0">' + (i + 1) + "</p>";
-      html += '<p class="mb-0">' + bookmarks[i].name + "</p>";
-      html +=
-        '<button class="btn btn-success btn-sm" onclick="visitSite(' +
-        i +
-        ')"><i class="fa-solid fa-eye pe-2"></i>Visit</button>';
-      html +=
-        '<button class="btn btn-danger btn-sm" onclick="deleteSite(' +
-        i +
-        ')"><i class="fa-solid fa-trash text-white pe-2"></i>Delete</button>';
-      html += "</div>";
-    }
-  }
-
-  container.innerHTML = html;
-}
-
-function visitSite(index) {
-  window.open(bookmarks[index].url, "_blank");
-}
-
-function deleteSite(index) {
-  if (confirm("Are you sure you want to delete this bookmark?")) {
-    bookmarks.splice(index, 1);
-    saveData();
-    showBookmarks();
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Input",
+      text: "Please enter a valid Site Name and URL.",
+    });
   }
 }
 
-function saveData() {
-  localStorage.setItem("myBookmarks", JSON.stringify(bookmarks));
+function resetAllInputs() {
+  bookmarkNameInput.value = "";
+  bookmarkURLInput.value = "";
+
+  bookmarkNameInput.classList.remove("is-valid");
+  bookmarkNameInput.classList.remove("is-invalid");
+
+  bookmarkURLInput.classList.remove("is-valid");
+  bookmarkURLInput.classList.remove("is-invalid");
 }
 
-function loadData() {
-  var data = localStorage.getItem("myBookmarks");
-  if (data) {
-    bookmarks = JSON.parse(data);
+function displayBookmark() {
+  var container = "";
+  for (var i = 0; i < bookmark.length; i++) {
+    container += `
+            <div class="d-flex justify-content-around align-items-center border-bottom py-3 bg-white">
+                <p class="mb-0">${i + 1}</p>
+                <p class="mb-0">${bookmark[i].name}</p>
+                <button class="btn btn-success btn-sm" onclick="window.open('${
+                  bookmark[i].url
+                }','_blank')"><i class="fa-solid fa-eye pe-2"></i>Visit</button>
+                <button class="btn btn-danger btn-sm" onclick="confirmDelete(${i})"><i class="fa-solid fa-trash text-white pe-2"></i>Delete</button>
+            </div>
+      `;
+  }
+
+  document.getElementById("bookmarksContainer").innerHTML = container;
+}
+
+
+function confirmDelete(index) {
+  const swalWithBootstrapButtons = Swal.mixin({
+    customClass: {
+      confirmButton: "btn btn-success",
+      cancelButton: "btn btn-danger",
+    },
+    buttonsStyling: false,
+  });
+  swalWithBootstrapButtons
+    .fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete it!",
+      cancelButtonText: "No, cancel!",
+      reverseButtons: true,
+    })
+    .then((result) => {
+      if (result.isConfirmed) {
+        deleteBookmark(index);
+        swalWithBootstrapButtons.fire({
+          title: "Deleted!",
+          text: "Your file has been deleted.",
+          icon: "success",
+        });
+      } else if (
+        /* Read more about handling dismissals below */
+        result.dismiss === Swal.DismissReason.cancel
+      ) {
+        swalWithBootstrapButtons.fire({
+          title: "Cancelled",
+          text: "Your imaginary file is safe :)",
+          icon: "error",
+        });
+      }
+    });
+}
+
+function deleteBookmark(index) {
+  bookmark.splice(index, 1);
+  localStorage.setItem("allBookmarks", JSON.stringify(bookmark));
+  displayBookmark();
+}
+
+function validAllInput(regex, input) {
+  if (regex.test(input.value)) {
+    console.log("valid");
+
+    //add valid class if the condition return true
+    input.classList.add("is-valid");
+    input.classList.remove("is-invalid");
+
+    return true;
+  } else {
+    console.log("invalid");
+
+    //add invalid class if the condition return false
+    input.classList.add("is-invalid");
+    input.classList.remove("is-valid");
+
+    return false;
   }
 }
